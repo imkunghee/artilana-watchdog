@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARTIORA · Watchdog — Live MVP</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;600&family=Pretendard:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0A0A0F; --bg-2:#11111A; --bg-3:#16161F; --panel:#1A1A24; --panel-2:#1F1F2B;
+  --line:#2A2A36; --line-2:#3A3A48;
+  --text:#F0EEE5; --text-2:#C8C6BC; --muted:#7A7A86; --dim:#4A4A56;
+  --gold:#C9A84C; --gold-bright:#E5C166; --gold-dim:#8A7330; --gold-soft:rgba(201,168,76,0.08);
+  --red:#E64C4C; --red-soft:rgba(230,76,76,0.10);
+  --orange:#E89640; --orange-soft:rgba(232,150,64,0.10);
+  --green:#5BC07A; --green-soft:rgba(91,192,122,0.10);
+  --blue:#5AA8E6; --blue-soft:rgba(90,168,230,0.10);
+  --serif:'Noto Serif KR',Georgia,serif;
+  --sans:'Pretendard',-apple-system,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --radius:4px; --radius-lg:8px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 700px at 15% 8%,rgba(201,168,76,0.06),transparent 50%),
+            radial-gradient(700px 500px at 90% 95%,rgba(90,168,230,0.04),transparent 50%);}
+::selection{background:var(--gold);color:var(--bg);}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--line);}
+::-webkit-scrollbar-thumb:hover{background:var(--gold-dim);}
+
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:48px 24px 80px;}
+
+/* header */
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+.mark{position:relative;width:42px;height:42px;border-radius:6px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dim));
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.mark em{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--bg);font-size:22px;}
+.mark::after{content:'';position:absolute;right:-3px;bottom:-3px;width:9px;height:9px;border-radius:50%;
+  background:var(--green);border:2px solid var(--bg);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.brand-txt b{font-weight:700;letter-spacing:.04em;font-size:17px;}
+.brand-txt span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em;}
+.headline{font-family:var(--serif);font-weight:300;font-size:clamp(26px,4vw,38px);line-height:1.3;margin:26px 0 8px;}
+.headline em{font-style:italic;color:var(--gold);}
+.sub{color:var(--text-2);font-size:14px;max-width:640px;}
+.live-tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;
+  color:var(--green);border:1px solid rgba(91,192,122,.4);background:var(--green-soft);
+  padding:4px 10px;border-radius:20px;letter-spacing:.1em;margin-top:18px;}
+.live-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+
+/* tabs */
+.tabs{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);
+  margin:34px 0 0;overflow:hidden;}
+.tab{flex:1;background:var(--bg-2);border:none;color:var(--muted);font-family:var(--sans);
+  font-size:14px;font-weight:600;padding:14px;cursor:pointer;transition:.2s;letter-spacing:.02em;}
+.tab.active{background:var(--panel);color:var(--gold-bright);box-shadow:inset 0 -2px 0 var(--gold);}
+.tab small{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);font-weight:400;margin-top:2px;letter-spacing:.08em;}
+.tab.active small{color:var(--gold-dim);}
+
+.pane{display:none;border:1px solid var(--line);border-top:none;background:var(--bg-2);
+  border-radius:0 0 var(--radius) var(--radius);padding:28px;}
+.pane.active{display:block;}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+@media(max-width:760px){.grid{grid-template-columns:1fr;}}
+
+label.fld{display:block;font-size:12px;color:var(--muted);letter-spacing:.06em;margin:0 0 7px;text-transform:uppercase;}
+.input{width:100%;background:var(--bg-3);border:1px solid var(--line);color:var(--text);
+  font-family:var(--mono);font-size:13px;padding:11px 13px;border-radius:var(--radius);outline:none;transition:.2s;}
+.input:focus{border-color:var(--gold-dim);}
+.row{margin-bottom:18px;}
+
+.drop{border:1.5px dashed var(--line-2);border-radius:var(--radius-lg);padding:30px 18px;text-align:center;
+  cursor:pointer;transition:.2s;background:var(--bg-3);}
+.drop:hover{border-color:var(--gold-dim);background:var(--gold-soft);}
+.drop p{color:var(--text-2);font-size:13px;}
+.drop p b{color:var(--gold);}
+.drop small{display:block;color:var(--dim);font-family:var(--mono);font-size:11px;margin-top:6px;}
+
+.btn{width:100%;border:none;border-radius:var(--radius);padding:14px;font-family:var(--sans);
+  font-weight:700;font-size:14px;cursor:pointer;transition:.2s;letter-spacing:.02em;margin-top:4px;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:var(--bg);}
+.btn-gold:hover{filter:brightness(1.1);}
+.btn-ghost{background:transparent;border:1px solid var(--line-2);color:var(--text-2);}
+.btn-ghost:hover{border-color:var(--gold-dim);color:var(--gold);}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none;}
+
+canvas{display:none;}
+.preview{margin-top:18px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-3);}
+.preview img{display:block;width:100%;max-height:300px;object-fit:contain;background:#000;}
+.preview-meta{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--muted);border-top:1px solid var(--line);}
+
+/* case card (result) */
+.case{margin-top:22px;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;
+  background:var(--panel);opacity:0;transform:translateY(14px);transition:.5s;}
+.case.show{opacity:1;transform:translateY(0);}
+.case-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);}
+.case-id{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.06em;}
+.badge{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:3px;letter-spacing:.08em;font-weight:600;}
+.badge-found{background:var(--orange-soft);color:var(--orange);border:1px solid rgba(232,150,64,.4);}
+.badge-verified{background:var(--green-soft);color:var(--green);border:1px solid rgba(91,192,122,.4);}
+.badge-none{background:var(--bg-3);color:var(--muted);border:1px solid var(--line);}
+.case-body{padding:18px;}
+.case-title{font-family:var(--serif);font-weight:300;font-size:19px;margin-bottom:14px;}
+.case-title em{font-style:italic;color:var(--gold);}
+.evgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+.ev{background:var(--bg-3);padding:12px 14px;}
+.ev label{display:block;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.ev span{font-family:var(--mono);font-size:13px;color:var(--text);word-break:break-all;}
+.ev span.g{color:var(--gold-bright);}
+
+.note{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.7;
+  border-left:2px solid var(--gold-dim);padding:10px 0 10px 14px;background:var(--gold-soft);border-radius:0 var(--radius) var(--radius) 0;}
+.note b{color:var(--text-2);}
+
+.steps{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);
+  margin-top:30px;overflow:hidden;}
+.step{flex:1;background:var(--bg-2);padding:14px;}
+.step .n{font-family:var(--mono);font-size:11px;color:var(--gold-dim);}
+.step .t{font-size:13px;color:var(--text-2);margin-top:3px;}
+@media(max-width:760px){.steps{flex-direction:column;}}
+
+footer{margin-top:46px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="mark"><em>A</em></div>
+    <div class="brand-txt"><b>ARTIORA</b><span>WATCHDOG · FORENSIC LINEAGE</span></div>
+  </div>
+
+  <h1 class="headline">내 그림에 <em>보이지 않는 서명</em>을 새기고,<br>어디로 갔는지 추적합니다.</h1>
+  <p class="sub">픽셀의 최하위 비트(LSB)에 작가 식별 정보를 삽입합니다. 눈에는 보이지 않지만, 어떤 이미지에서든 다시 추출해 출처를 증명할 수 있습니다. 아래는 브라우저에서 실제로 작동하는 데모입니다.</p>
+  <div class="live-tag">LIVE MVP · 실제 작동</div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="embed">서명 삽입<small>EMBED · SIGN</small></button>
+    <button class="tab" data-tab="trace">계보 추적<small>EXTRACT · TRACE</small></button>
+  </div>
+
+  <!-- EMBED -->
+  <div class="pane active" id="pane-embed">
+    <div class="grid">
+      <div>
+        <div class="row">
+          <label class="fld">작가 식별자</label>
+          <input class="input" id="artistName" value="랑지 (ARTIORA)" />
+        </div>
+        <div class="row">
+          <label class="fld">작품 ID</label>
+          <input class="input" id="workId" value="WD-2026-0512" />
+        </div>
+        <label class="fld">원본 이미지 (PNG 권장)</label>
+        <div class="drop" id="dropEmbed">
+          <p><b>이미지 업로드</b> 또는 드래그</p>
+          <small id="embedFileName">선택된 파일 없음</small>
+        </div>
+        <button class="btn btn-gold" id="btnEmbed" disabled style="margin-top:16px;">보이지 않는 서명 새기기</button>
+      </div>
+      <div>
+        <div class="preview" id="embedPreview" style="display:none;">
+          <img id="embedImg" />
+          <div class="preview-meta"><span id="embedDim">—</span><span id="embedStatus">대기</span></div>
+        </div>
+        <button class="btn btn-ghost" id="btnDownload" disabled style="margin-top:16px;display:none;">서명된 이미지 다운로드 (.png)</button>
+      </div>
+    </div>
+    <div class="note">
+      <b>왜 PNG인가:</b> LSB 서명은 무손실 포맷(PNG)에서 100% 보존됩니다. JPEG 재압축은 LSB를 파괴하므로,
+      실제 제품에서는 JPEG·SNS 재업로드에도 견디도록 <b>DCT 주파수 계수 삽입</b>을 병행합니다. 이 데모는 LSB 원리 증명용입니다.
+    </div>
+  </div>
+
+  <!-- TRACE -->
+  <div class="pane" id="pane-trace">
+    <div class="grid">
+      <div>
+        <label class="fld">검사할 이미지</label>
+        <div class="drop" id="dropTrace">
+          <p><b>이미지 업로드</b> — 서명이 있는지 추적합니다</p>
+          <small id="traceFileName">선택된 파일 없음</small>
+        </div>
+        <button class="btn btn-gold" id="btnTrace" disabled style="margin-top:16px;">서명 추출 · 계보 확인</button>
+        <div class="preview" id="tracePreview" style="display:none;">
+          <img id="traceImg" />
+          <div class="preview-meta"><span id="traceDim">—</span><span>검사 대상</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="case" id="caseCard">
+          <div class="case-head">
+            <span class="case-id" id="caseId">WD-····-····</span>
+            <span class="badge" id="caseBadge">—</span>
+          </div>
+          <div class="case-body">
+            <div class="case-title" id="caseTitle">—</div>
+            <div class="evgrid" id="caseEv"></div>
+          </div>
+        </div>
+        <div class="note" style="margin-top:22px;">
+          제품에서는 이 추출 엔진이 <b>웹 크롤러</b>와 연결되어, 작가의 서명이 박힌 이미지가 인터넷 어디에 나타나는지
+          자동으로 찾아 케이스로 만들고, 출처 표기 여부에 따라 <b>확인 / 항의 / 법적 대응</b>을 연결합니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="n">01</div><div class="t">작가가 작품에 서명 삽입</div></div>
+    <div class="step"><div class="n">02</div><div class="t">크롤러가 인터넷에서 서명 탐지</div></div>
+    <div class="step"><div class="n">03</div><div class="t">계보·출처 자동 추적</div></div>
+    <div class="step"><div class="n">04</div><div class="t">확인 / 항의 / 법적 대응</div></div>
+  </div>
+
+  <footer>ARTIORA · WATCHDOG &nbsp;·&nbsp; LSB STEGANOGRAPHY DEMO &nbsp;·&nbsp; CLIENT-SIDE ONLY · NO UPLOAD</footer>
+</div>
+
+<canvas id="cv"></canvas>
+<script>
+const MAGIC = "ARTIORA1"; // 8 chars detection header
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+
+/* ---------- helpers ---------- */
+function strToBytes(s){ return new TextEncoder().encode(s); }
+function bytesToStr(b){ return new TextDecoder().decode(b); }
+
+// write a 32-bit length then bytes into LSB of RGB channels (skip alpha)
+function embed(imageData, payloadBytes){
+  const d = imageData.data;
+  const header = strToBytes(MAGIC);
+  const len = payloadBytes.length;
+  const lenBytes = [(len>>>24)&255,(len>>>16)&255,(len>>>8)&255,len&255];
+  const all = new Uint8Array(header.length + 4 + payloadBytes.length);
+  all.set(header,0); all.set(lenBytes,header.length); all.set(payloadBytes,header.length+4);
+
+  const totalBits = all.length*8;
+  // capacity check: 3 channels per pixel
+  const capacity = Math.floor(d.length/4)*3;
+  if(totalBits > capacity) throw new Error("이미지가 너무 작습니다. 더 큰 이미지를 사용하세요.");
+
+  let bit=0;
+  for(let i=0;i<d.length && bit<totalBits;i+=4){
+    for(let c=0;c<3 && bit<totalBits;c++){
+      const byteIndex = bit>>3, bitIndex = 7-(bit&7);
+      const b = (all[byteIndex]>>bitIndex)&1;
+      d[i+c] = (d[i+c] & 0xFE) | b;
+      bit++;
+    }
+  }
+  return imageData;
+}
+
+function extract(imageData){
+  const d = imageData.data;
+  const headerLen = strToBytes(MAGIC).length;
+  const need = (headerLen+4); // bytes to read header+len first
+  // read first (headerLen+4) bytes
+  function readBytes(count, startBit){
+    const out = new Uint8Array(count);
+    let bit = startBit;
+    for(let k=0;k<count;k++){
+      let val=0;
+      for(let j=0;j<8;j++){
+        const pix = Math.floor(bit/3)*4;
+        const c = bit%3;
+        const lsb = d[pix+c]&1;
+        val = (val<<1)|lsb;
+        bit++;
+      }
+      out[k]=val;
+    }
+    return {out,bit};
+  }
+  const first = readBytes(need,0);
+  const magic = bytesToStr(first.out.slice(0,headerLen));
+  if(magic!==MAGIC) return null; // no signature
+  const lb = first.out.slice(headerLen);
+  const len = (lb[0]<<24)|(lb[1]<<16)|(lb[2]<<8)|lb[3];
+  if(len<=0 || len>500000) return null;
+  const payload = readBytes(len, need*8);
+  try{ return JSON.parse(bytesToStr(payload.out)); }catch(e){ return null; }
+}
+
+function loadImageToCanvas(file, imgEl, dimEl, cb){
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = ()=>{
+    cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+    ctx.drawImage(im,0,0);
+    if(imgEl) imgEl.src=url;
+    if(dimEl) dimEl.textContent = im.naturalWidth+" × "+im.naturalHeight+" px";
+    cb && cb();
+  };
+  im.src=url;
+}
+
+/* ---------- tab switching ---------- */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('pane-'+t.dataset.tab).classList.add('active');
+  };
+});
+
+/* ---------- file pickers ---------- */
+function wireDrop(dropId, nameId, onFile){
+  const drop = document.getElementById(dropId);
+  const input = document.createElement('input');
+  input.type='file'; input.accept='image/*'; input.style.display='none';
+  document.body.appendChild(input);
+  drop.onclick=()=>input.click();
+  input.onchange=()=>{ if(input.files[0]){ document.getElementById(nameId).textContent=input.files[0].name; onFile(input.files[0]); } };
+  drop.ondragover=e=>{e.preventDefault();drop.style.borderColor='var(--gold)';};
+  drop.ondragleave=()=>{drop.style.borderColor='';};
+  drop.ondrop=e=>{e.preventDefault();drop.style.borderColor='';
+    if(e.dataTransfer.files[0]){document.getElementById(nameId).textContent=e.dataTransfer.files[0].name;onFile(e.dataTransfer.files[0]);}};
+}
+
+/* ---------- EMBED ---------- */
+let embedReady=false;
+wireDrop('dropEmbed','embedFileName',(file)=>{
+  loadImageToCanvas(file, document.getElementById('embedImg'), document.getElementById('embedDim'), ()=>{
+    document.getElementById('embedPreview').style.display='block';
+    document.getElementById('embedStatus').textContent='원본';
+    document.getElementById('btnEmbed').disabled=false;
+    embedReady=true;
+  });
+});
+
+document.getElementById('btnEmbed').onclick=()=>{
+  if(!embedReady) return;
+  const payload = {
+    artist: document.getElementById('artistName').value,
+    id: document.getElementById('workId').value,
+    ts: new Date().toISOString(),
+    v: "lsb-1"
+  };
+  try{
+    const imgData = ctx.getImageData(0,0,cv.width,cv.height);
+    const stamped = embed(imgData, strToBytes(JSON.stringify(payload)));
+    ctx.putImageData(stamped,0,0);
+    const dataUrl = cv.toDataURL('image/png');
+    document.getElementById('embedImg').src = dataUrl;
+    document.getElementById('embedStatus').textContent='서명 완료 ✓';
+    document.getElementById('embedStatus').style.color='var(--green)';
+    const dl = document.getElementById('btnDownload');
+    dl.style.display='block'; dl.disabled=false;
+    dl.onclick=()=>{ const a=document.createElement('a'); a.href=dataUrl; a.download='artiora_signed.png'; a.click(); };
+  }catch(e){ alert(e.message); }
+};
+
+/* ---------- TRACE ---------- */
+let traceReady=false;
+wireDrop('dropTrace','traceFileName',(file)=>{
+  loadImageToCanvas(file, document.getElementById('traceImg'), document.getElementById('traceDim'), ()=>{
+    document.getElementById('tracePreview').style.display='block';
+    document.getElementById('btnTrace').disabled=false;
+    traceReady=true;
+  });
+});
+
+function shortHash(s){ // tiny display hash, not crypto
+  let h=0x811c9dc5; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=(h*0x01000193)>>>0;}
+  return '0x'+h.toString(16).padStart(8,'0');
+}
+
+document.getElementById('btnTrace').onclick=()=>{
+  if(!traceReady) return;
+  const imgData = ctx.getImageData(0,0,cv.width,cv.height);
+  const found = extract(imgData);
+  const card=document.getElementById('caseCard');
+  const ev=document.getElementById('caseEv');
+  card.classList.remove('show'); void card.offsetWidth;
+  if(found){
+    document.getElementById('caseId').textContent = found.id || 'WD-2026-····';
+    const badge=document.getElementById('caseBadge');
+    badge.textContent='SIGNATURE FOUND'; badge.className='badge badge-verified';
+    document.getElementById('caseTitle').innerHTML='이 이미지에서 <em>'+ (found.artist||'작가') +'</em>님의 서명을 발견했습니다.';
+    ev.innerHTML =
+      ev_cell('작가',(found.artist||'—'),true)+
+      ev_cell('작품 ID',(found.id||'—'))+
+      ev_cell('서명 시각',(found.ts? found.ts.replace('T',' ').slice(0,19)+' UTC':'—'))+
+      ev_cell('서명 해시',shortHash(JSON.stringify(found)))+
+      ev_cell('일치도','100%')+
+      ev_cell('방식',(found.v||'lsb')+' · LSB anchor');
+  }else{
+    document.getElementById('caseId').textContent='WD-····-····';
+    const badge=document.getElementById('caseBadge');
+    badge.textContent='NO SIGNATURE'; badge.className='badge badge-none';
+    document.getElementById('caseTitle').innerHTML='이 이미지에서는 <em>ARTIORA 서명</em>이 발견되지 않았습니다.';
+    ev.innerHTML =
+      ev_cell('결과','서명 없음 / 미보호 이미지')+
+      ev_cell('힌트','먼저 "서명 삽입"으로 PNG를 만든 뒤 추적하세요')+
+      ev_cell('주의','JPEG 재압축은 LSB를 파괴합니다')+
+      ev_cell('방식','LSB scan · header=ARTIORA1');
+  }
+  card.classList.add('show');
+};
+function ev_cell(label,val,gold){
+  return '<div class="ev"><label>'+label+'</label><span class="'+(gold?'g':'')+'">'+val+'</span></div>';
+}
+</script>
+</body>
+</html>

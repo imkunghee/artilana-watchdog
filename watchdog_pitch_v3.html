@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARTILANA Watchdog · 감시견 — 창작자의 작품을 지키는 AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;500;600;700&family=Pretendard:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0A0A0F;
+    --bg-2: #11111A;
+    --bg-3: #16161F;
+    --panel: #1A1A24;
+    --line: #2A2A36;
+    --line-2: #3A3A48;
+
+    --text: #F0EEE5;
+    --text-2: #C8C6BC;
+    --muted: #7A7A86;
+    --dim: #4A4A56;
+
+    --gold: #C9A84C;
+    --gold-bright: #E5C166;
+    --gold-dim: #8A7330;
+
+    --red: #E64C4C;
+    --orange: #E89640;
+    --green: #5BC07A;
+    --blue: #5AA8E6;
+
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    --serif: 'Noto Serif KR', Georgia, serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  ::selection { background: var(--gold); color: var(--bg); }
+
+  /* ═══════════ Nav ═══════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 18px 40px;
+    display:flex; justify-content:space-between; align-items:center;
+    background: rgba(10,10,15,0.7); backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: padding .3s, background .3s;
+  }
+  nav.scrolled { padding: 12px 40px; background: rgba(10,10,15,0.9); }
+  @media (max-width: 700px) { nav { padding: 14px 20px; } nav.scrolled { padding: 10px 20px; } }
+
+  .nav-brand { display:flex; align-items:center; gap: 10px; cursor: pointer; }
+  .nav-mark {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    display:flex; align-items:center; justify-content:center;
+    color: var(--bg); font-family: var(--serif); font-weight: 600;
+    font-size: 14px; font-style: italic; border-radius: 4px;
+  }
+  .nav-text { font-size: 13px; letter-spacing: 0.15em; font-weight: 600; }
+  .nav-text em { font-family: var(--serif); font-style: italic; color: var(--gold); font-weight: 400; letter-spacing: 0; margin-left: 4px; }
+
+  .nav-links { display:flex; gap: 32px; align-items:center; }
+  .nav-links a {
+    color: var(--text-2); text-decoration: none; font-size: 13px;
+    transition: color .15s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    padding: 8px 16px; background: var(--gold); color: var(--bg);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.05em;
+    cursor: pointer; transition: opacity .15s; border-radius: 3px;
+    border: none;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+  @media (max-width: 700px) {
+    .nav-links { display: none; }
+  }
+
+  /* ═══════════ Hero ═══════════ */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display:flex; align-items:center; justify-content:center;
+    padding: 120px 40px 80px;
+    overflow: hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(900px 700px at 15% 15%, rgba(201,168,76,0.10), transparent 50%),
+      radial-gradient(700px 500px at 85% 80%, rgba(230,76,76,0.07), transparent 50%);
+  }
+  .hero::after {
+    content:''; position:absolute; inset:0; z-index:0; opacity:.03;
+    background-image: radial-gradient(circle, rgba(255,255,255,1) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask: radial-gradient(ellipse at center, black 0%, transparent 70%);
+  }
+  .hero-content {
+    position: relative; z-index: 1;
+    max-width: 1100px; width: 100%; text-align: center;
+  }
+  .hero-eyebrow {
+    display:inline-block; margin-bottom: 24px;
+    padding: 6px 16px; border: 1px solid var(--gold-dim);
+    background: rgba(201,168,76,0.06);
+    font-size: 11px; letter-spacing: 0.25em; color: var(--gold);
+    border-radius: 50px;
+    animation: fadeUp 1s ease-out;
+  }
+  .hero-eyebrow .dot {
+    display:inline-block; width:6px; height:6px; background: var(--green);
+    border-radius:50%; margin-right: 8px;
+    box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(40px, 7vw, 96px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    animation: fadeUp 1s ease-out 0.1s backwards;
+  }
+  .hero-title em {
+    font-style: italic; color: var(--gold);
+    font-weight: 400;
+  }
+  .hero-title .strike {
+    color: var(--muted); text-decoration: line-through;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    font-style: normal;
+    font-size: 0.82em;
+  }
+  .hero-sub {
+    font-size: clamp(15px, 1.8vw, 19px);
+    color: var(--text-2); line-height: 1.7;
+    max-width: 640px; margin: 0 auto 40px;
+    animation: fadeUp 1s ease-out 0.2s backwards;
+  }
+  .hero-sub strong { color: var(--gold); font-weight: 500; }
+
+  .hero-cta-group {
+    display:flex; gap: 12px; justify-content:center; flex-wrap: wrap;
+    animation: fadeUp 1s ease-out 0.3s backwards;
+  }
+  .btn-primary {
+    padding: 16px 28px; background: var(--gold); color: var(--bg);
+    border: 1px solid var(--gold); font-size: 14px; font-weight: 600;
+    letter-spacing: 0.05em; cursor: pointer;
+    display:inline-flex; align-items:center; gap: 8px;
+    transition: all .2s; text-decoration: none;
+    border-radius: 3px;
+  }
+  .btn-primary:hover { background: var(--gold-bright); border-color: var(--gold-bright); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(201,168,76,0.25); }
+  .btn-secondary {
+    padding: 16px 28px; background: transparent; color: var(--text);
+    border: 1px solid var(--line-2); font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    display:inline-flex; align-items:center; gap: 8px;
+    transition: all .2s; text-decoration: none;
+    border-radius: 3px;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--line); margin-top: 80px;
+    border: 1px solid var(--line);
+    animation: fadeUp 1s ease-out 0.5s backwards;
+  }
+  @media (max-width: 700px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+  .hero-stat {
+    background: var(--bg);
+    padding: 24px 16px;
+    text-align: center;
+  }
+  .hero-stat-num {
+    font-family: var(--serif); font-weight: 400; font-style: italic;
+    font-size: clamp(28px, 4vw, 42px); color: var(--gold); line-height: 1;
+    display:block;
+  }
+  .hero-stat-label {
+    font-size: 11px; color: var(--muted); letter-spacing: 0.15em;
+    margin-top: 8px; text-transform: uppercase;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; letter-spacing: 0.3em; color: var(--muted);
+    animation: scrollBob 2s ease-in-out infinite;
+  }
+  @keyframes scrollBob {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+  .scroll-hint::after {
+    content:'↓'; display: block; text-align: center; margin-top: 6px;
+    color: var(--gold);
+  }
+
+  /* ═══════════ Section ═══════════ */
+  section {
+    padding: 120px 40px;
+    position: relative;
+  }
+  @media (max-width: 700px) { section { padding: 80px 20px; } }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  .section-eyebrow {
+    font-size: 11px; letter-spacing: 0.3em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 20px;
+    display:flex; align-items:center; gap: 12px;
+  }
+  .section-eyebrow::before {
+    content:''; width: 32px; height:1px; background: var(--gold);
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+  }
+  .section-title em { font-style: italic; color: var(--gold); font-weight: 400; }
+  .section-lead {
+    font-size: clamp(15px, 1.6vw, 18px);
+    color: var(--text-2); line-height: 1.7;
+    max-width: 680px; margin-bottom: 60px;
+  }
+
+  /* ═══════════ Pain Section ═══════════ */
+  .pain {
+    background:
+      radial-gradient(800px 600px at 80% 30%, rgba(230,76,76,0.04), transparent 60%),
+      var(--bg-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .pain-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    align-items: center;
+  }
+  @media (max-width: 900px) { .pain-grid { grid-template-columns: 1fr; gap: 40px; } }
+
+  .quote-stack { display: grid; gap: 16px; }
+  .quote-card {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 24px;
+    position: relative;
+  }
+  .quote-card:nth-child(1) { transform: translateX(0); }
+  .quote-card:nth-child(2) { transform: translateX(20px); }
+  .quote-card:nth-child(3) { transform: translateX(40px); }
+  @media (max-width: 900px) { .quote-card:nth-child(n) { transform: none; } }
+
+  .quote-card::before {
+    content:'"'; position: absolute; top: 0; left: 18px;
+    font-family: var(--serif); font-size: 60px; color: var(--gold-dim);
+    line-height: 1; opacity: 0.4;
+  }
+  .quote-text {
+    font-family: var(--serif); font-style: italic; font-size: 16px;
+    line-height: 1.6; color: var(--text); padding-left: 24px;
+    margin-bottom: 12px;
+  }
+  .quote-author {
+    font-size: 11px; letter-spacing: 0.1em; color: var(--muted);
+    padding-left: 24px;
+  }
+
+  .stat-bigs { display: grid; gap: 24px; }
+  .stat-big {
+    border-left: 2px solid var(--gold);
+    padding: 4px 0 4px 24px;
+  }
+  .stat-big-num {
+    font-family: var(--serif); font-size: 56px; font-weight: 300;
+    color: var(--gold); line-height: 1; margin-bottom: 4px;
+  }
+  .stat-big-num em { font-style: italic; }
+  .stat-big-desc { font-size: 14px; color: var(--text-2); line-height: 1.5; }
+
+  /* ═══════════ Solution Section ═══════════ */
+  .solution { text-align: center; }
+  .solution .section-eyebrow { justify-content: center; }
+  .solution .section-eyebrow::before { display: none; }
+  .solution-mark {
+    display:inline-flex; align-items:center; justify-content:center;
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border-radius: 16px;
+    font-family: var(--serif); font-style: italic; font-size: 44px;
+    color: var(--bg); font-weight: 500;
+    margin-bottom: 32px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(201,168,76,0.25);
+  }
+  .solution-mark::after {
+    content:''; position:absolute; bottom: -4px; right: -4px;
+    width: 18px; height: 18px; background: var(--green); border-radius: 50%;
+    border: 3px solid var(--bg);
+    animation: pulse 2s infinite;
+  }
+  .solution-lead {
+    max-width: 720px; margin: 0 auto;
+    font-size: clamp(16px, 1.8vw, 19px); color: var(--text-2);
+  }
+  .solution-lead strong { color: var(--gold); font-weight: 500; }
+
+  .three-pillars {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); margin-top: 80px;
+    border: 1px solid var(--line);
+  }
+  @media (max-width: 900px) { .three-pillars { grid-template-columns: 1fr; } }
+  .pillar {
+    background: var(--bg-2);
+    padding: 40px 32px;
+    text-align: left;
+    transition: background .25s;
+  }
+  .pillar:hover { background: var(--bg-3); }
+  .pillar-num {
+    font-family: var(--serif); font-style: italic; font-size: 32px;
+    color: var(--gold); margin-bottom: 16px; display: block;
+  }
+  .pillar-title {
+    font-size: 22px; font-weight: 600; margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .pillar-desc { font-size: 14px; color: var(--text-2); line-height: 1.7; margin-bottom: 20px; }
+  .pillar-list { list-style: none; padding: 0; }
+  .pillar-list li {
+    font-size: 13px; color: var(--text-2); padding: 6px 0;
+    display:flex; gap: 10px;
+  }
+  .pillar-list li::before {
+    content:'+'; color: var(--gold); font-weight: 600; flex-shrink: 0;
+  }
+
+  /* ═══════════ How It Works ═══════════ */
+  .how {
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .steps {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--line); margin-top: 60px;
+    border: 1px solid var(--line);
+  }
+  @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    background: var(--bg-2); padding: 32px 24px;
+    position: relative;
+  }
+  .step-num {
+    font-family: var(--mono); font-size: 11px; color: var(--gold);
+    letter-spacing: 0.2em; margin-bottom: 16px;
+  }
+  .step-icon {
+    width: 44px; height: 44px;
+    border: 1px solid var(--gold-dim); background: rgba(201,168,76,0.06);
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--gold); font-family: var(--serif); font-style: italic; font-size: 22px;
+    margin-bottom: 20px;
+  }
+  .step-title {
+    font-size: 18px; font-weight: 600; margin-bottom: 10px;
+  }
+  .step-desc { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+  .step-arrow {
+    position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+    color: var(--gold-dim); font-size: 20px;
+    background: var(--bg-2); padding: 4px 0; line-height: 1;
+    z-index: 1;
+  }
+  .step:last-child .step-arrow { display: none; }
+  @media (max-width: 900px) { .step-arrow { display: none; } }
+
+  /* ═══════════ Live Demo (Operations Room) ═══════════ */
+  .demo-section { padding: 120px 40px 100px; }
+  .demo-frame {
+    margin-top: 60px;
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  .demo-frame::before {
+    content:''; position:absolute; top:-1px; left:-1px; right:-1px; height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    z-index: 2;
+  }
+  .demo-window-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+    display:flex; align-items:center; gap: 14px;
+    background: var(--bg-2);
+  }
+  .demo-dots { display:flex; gap: 6px; }
+  .demo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); }
+  .demo-dot:nth-child(1) { background: #FF5F57; }
+  .demo-dot:nth-child(2) { background: #FEBC2E; }
+  .demo-dot:nth-child(3) { background: #28C840; }
+  .demo-window-url {
+    flex: 1; padding: 6px 12px; background: var(--bg);
+    border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    border-radius: 4px;
+  }
+  .demo-window-url span { color: var(--gold); }
+  .demo-window-status { font-size: 11px; color: var(--green); }
+  .demo-window-status::before {
+    content:''; display: inline-block; width: 6px; height: 6px;
+    background: var(--green); border-radius: 50%; margin-right: 6px;
+    box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite;
+  }
+
+  /* operations room mock */
+  .ops {
+    display: grid; grid-template-columns: 280px 1fr;
+    min-height: 480px;
+  }
+  @media (max-width: 800px) { .ops { grid-template-columns: 1fr; } .ops-side { display: none; } }
+
+  .ops-side {
+    border-right: 1px solid var(--line);
+    background: var(--bg-2);
+  }
+  .ops-side-head {
+    padding: 12px 16px; border-bottom: 1px solid var(--line);
+    font-size: 10px; letter-spacing: 0.2em; color: var(--muted);
+    text-transform: uppercase;
+  }
+  .ops-case {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(42,42,54,0.5);
+    cursor: pointer; transition: background .15s;
+  }
+  .ops-case:hover, .ops-case.active { background: var(--bg-3); }
+  .ops-case.active { border-left: 3px solid var(--gold); padding-left: 13px; }
+  .ops-case-id { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+  .ops-case-title { font-size: 12px; color: var(--text); margin: 4px 0; font-weight: 500; }
+  .ops-case-meta { font-size: 10px; color: var(--muted); display:flex; gap: 8px; }
+  .ops-tag {
+    display:inline-block; padding: 2px 6px; font-size: 9px;
+    font-family: var(--mono); letter-spacing: 0.05em; border-radius: 2px;
+    margin-left: auto;
+  }
+  .ops-tag.CRITICAL { background: var(--red); color: white; }
+  .ops-tag.FOUND { background: rgba(232,150,64,0.15); color: var(--orange); border:1px solid rgba(232,150,64,0.3); }
+
+  .ops-main { padding: 24px 28px; }
+  .ops-main-head {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px;
+  }
+  .ops-breadcrumb { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.1em; }
+  .ops-main-title { font-family: var(--serif); font-size: 22px; color: var(--text); margin-bottom: 4px; }
+  .ops-priority {
+    padding: 5px 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    background: rgba(230,76,76,0.15); color: var(--red);
+    border: 1px solid rgba(230,76,76,0.3); border-radius: 3px;
+  }
+  .ops-compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-bottom: 20px;
+  }
+  .ops-compare-card { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .ops-compare-head {
+    padding: 8px 12px; font-size: 9px; letter-spacing: 0.2em;
+    color: var(--muted); text-transform: uppercase; border-bottom: 1px solid var(--line);
+    display:flex; justify-content: space-between;
+  }
+  .ops-compare-head .sim { color: var(--gold); }
+  .ops-compare-img {
+    aspect-ratio: 4/3; background: var(--bg);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ops-compare-img svg { width: 100%; height: 100%; display: block; }
+
+  .ops-info {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line);
+    margin-bottom: 20px;
+  }
+  .ops-info-cell { background: var(--bg-3); padding: 10px 12px; }
+  .ops-info-label { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .ops-info-value { font-size: 12px; color: var(--text); font-weight: 500; }
+
+  .ops-actions {
+    display:flex; gap: 8px; flex-wrap: wrap;
+    padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .ops-act-btn {
+    padding: 9px 14px; background: var(--bg); border: 1px solid var(--line);
+    color: var(--text); font-size: 11px; font-weight: 500;
+    cursor: pointer; transition: all .15s; border-radius: 3px;
+  }
+  .ops-act-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .ops-act-btn.primary { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 600; }
+  .ops-act-btn.primary:hover { background: var(--gold-bright); color: var(--bg); border-color: var(--gold-bright); }
+
+  /* ═══════════ Trust Section ═══════════ */
+  .trust {
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .trust-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .trust-grid { grid-template-columns: 1fr; gap: 50px; } }
+  .trust-item {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .trust-item:last-child { border-bottom: none; }
+  .trust-item-num {
+    font-family: var(--mono); font-size: 11px; color: var(--gold);
+    letter-spacing: 0.2em; margin-bottom: 8px;
+  }
+  .trust-item-title {
+    font-size: 19px; font-weight: 600; margin-bottom: 10px;
+    color: var(--text);
+  }
+  .trust-item-desc { font-size: 14px; color: var(--text-2); line-height: 1.7; }
+
+  .vs-table {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 6px; overflow: hidden;
+  }
+  .vs-row {
+    display: grid; grid-template-columns: 1.4fr 1fr 1fr;
+    border-bottom: 1px solid var(--line);
+  }
+  .vs-row:last-child { border-bottom: none; }
+  .vs-row.head {
+    background: var(--bg-3);
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .vs-row.head .ours { color: var(--gold); }
+  .vs-cell {
+    padding: 14px 16px;
+    font-size: 13px; border-right: 1px solid var(--line);
+    display:flex; align-items: center;
+  }
+  .vs-cell:last-child { border-right: none; }
+  .vs-cell.label { color: var(--text-2); font-weight: 500; }
+  .vs-cell.bad { color: var(--muted); }
+  .vs-cell.good { color: var(--gold); font-weight: 500; }
+  .vs-cell.good::before {
+    content:'✓'; margin-right: 8px; color: var(--green); font-weight: 700;
+  }
+  .vs-cell.bad::before {
+    content:'×'; margin-right: 8px; color: var(--red); font-weight: 700;
+  }
+
+  /* ═══════════ Pricing ═══════════ */
+  .pricing { text-align: center; }
+  .pricing .section-eyebrow { justify-content: center; }
+  .pricing .section-eyebrow::before { display: none; }
+  .pricing .section-lead { margin: 0 auto 60px; }
+  .tiers {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    text-align: left;
+  }
+  @media (max-width: 800px) { .tiers { grid-template-columns: 1fr; } }
+  .tier {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 36px 28px; position: relative;
+    border-radius: 8px;
+    transition: transform .25s, border-color .25s;
+  }
+  .tier:hover { transform: translateY(-4px); border-color: var(--gold-dim); }
+  .tier.featured {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, rgba(201,168,76,0.08), var(--panel) 30%);
+  }
+  .tier.featured::before {
+    content: '추천'; position:absolute; top: -1px; right: 24px;
+    background: var(--gold); color: var(--bg);
+    padding: 4px 12px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    border-radius: 0 0 4px 4px;
+  }
+  .tier-name {
+    font-family: var(--serif); font-style: italic; font-size: 28px;
+    color: var(--text); margin-bottom: 4px;
+  }
+  .tier-target { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 24px; }
+  .tier-price {
+    font-family: var(--serif); font-size: 44px; font-weight: 400;
+    color: var(--gold); margin-bottom: 28px;
+  }
+  .tier-price small { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+  .tier-features { list-style: none; padding: 0; }
+  .tier-features li {
+    font-size: 13px; color: var(--text-2); padding: 8px 0;
+    display:flex; gap: 10px;
+  }
+  .tier-features li::before {
+    content: '+'; color: var(--gold); flex-shrink: 0; font-weight: 600;
+  }
+  .tier-cta {
+    margin-top: 28px; width: 100%;
+    padding: 14px; background: transparent; border: 1px solid var(--line-2);
+    color: var(--text); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .2s; border-radius: 3px;
+  }
+  .tier-cta:hover { border-color: var(--gold); color: var(--gold); }
+  .tier.featured .tier-cta { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 600; }
+  .tier.featured .tier-cta:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
+
+  /* ═══════════ Final CTA ═══════════ */
+  .final-cta {
+    text-align: center;
+    padding: 140px 40px;
+    background:
+      radial-gradient(800px 600px at center, rgba(201,168,76,0.08), transparent 60%),
+      var(--bg);
+  }
+  .final-cta-title {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.15;
+    margin-bottom: 28px;
+    letter-spacing: -0.02em;
+  }
+  .final-cta-title em { font-style: italic; color: var(--gold); font-weight: 400; }
+  .final-cta-sub {
+    font-size: 16px; color: var(--text-2);
+    max-width: 580px; margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+  .final-cta-form {
+    max-width: 480px; margin: 0 auto;
+    display:flex; gap: 8px;
+  }
+  @media (max-width: 600px) { .final-cta-form { flex-direction: column; } }
+  .final-cta-form input {
+    flex: 1; padding: 16px 18px; background: var(--bg-2);
+    border: 1px solid var(--line); color: var(--text);
+    font-family: var(--sans); font-size: 14px;
+    border-radius: 3px;
+  }
+  .final-cta-form input:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
+  .final-cta-meta {
+    margin-top: 24px; font-size: 11px; color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ═══════════ Footer ═══════════ */
+  footer {
+    background: var(--bg-2);
+    padding: 60px 40px 40px;
+    border-top: 1px solid var(--line);
+  }
+  .footer-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+    padding-bottom: 40px; border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  @media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  .footer-brand-block {}
+  .footer-brand-name {
+    font-family: var(--serif); font-style: italic; font-size: 24px;
+    color: var(--gold); margin-bottom: 12px;
+  }
+  .footer-tag { font-size: 13px; color: var(--text-2); line-height: 1.6; max-width: 320px; }
+  .footer-col h4 {
+    font-size: 11px; letter-spacing: 0.2em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 16px; font-weight: 600;
+  }
+  .footer-col a {
+    display: block; color: var(--text-2); text-decoration: none;
+    font-size: 13px; padding: 5px 0; transition: color .15s;
+  }
+  .footer-col a:hover { color: var(--gold); }
+  .footer-bottom {
+    max-width: 1200px; margin: 0 auto;
+    display:flex; justify-content: space-between; align-items:center;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.1em;
+  }
+  @media (max-width: 600px) { .footer-bottom { flex-direction: column; gap: 12px; text-align: center; } }
+
+  /* ═══════════ Reveal Animation ═══════════ */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s, transform 0.8s; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--bg-2); border:1px solid var(--gold); color: var(--text);
+    padding: 14px 28px; font-size: 13px; z-index: 200; border-radius: 4px;
+    opacity: 0; transition: all .25s; pointer-events: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+</style>
+</head>
+<body>
+
+<!-- ════════ Nav ════════ -->
+<nav id="nav">
+  <div class="nav-brand" onclick="document.getElementById('top').scrollIntoView({behavior:'smooth'})">
+    <div class="nav-mark">W</div>
+    <div class="nav-text">ARTILANA<em>감시견</em></div>
+  </div>
+  <div class="nav-links">
+    <a href="#problem">문제</a>
+    <a href="#solution">솔루션</a>
+    <a href="#demo">데모</a>
+    <a href="#pricing">요금제</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('signup').scrollIntoView({behavior:'smooth'})">베타 신청</button>
+</nav>
+
+<!-- ════════ Hero ════════ -->
+<section class="hero" id="top">
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="dot"></span>BETA · 2026 Q3 LAUNCH</div>
+    <h1 class="hero-title">
+      <em>내 그림</em>이 지금<br/>
+      어디에 있는지<br/>
+      <span class="strike">모르고</span> 알고 싶습니다.
+    </h1>
+    <p class="hero-sub">
+      Watchdog은 창작자의 작품이 <strong>어디로 흘러갔는지 추적</strong>하고,<br/>
+      <strong>증거를 정리</strong>하고, <strong>대응까지 지원</strong>하는 AI 감시견입니다.
+    </p>
+    <div class="hero-cta-group">
+      <a href="#signup" class="btn-primary">베타 신청하기 →</a>
+      <a href="#demo" class="btn-secondary">⊙ 라이브 데모 보기</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">24<small>/7</small></span>
+        <div class="hero-stat-label">실시간 추적</div>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">12+</span>
+        <div class="hero-stat-label">플랫폼 감시</div>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">94<small>%</small></span>
+        <div class="hero-stat-label">유사 이미지 탐지</div>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">1<small>분</small></span>
+        <div class="hero-stat-label">증거 패키지화</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- ════════ Problem ════════ -->
+<section class="pain" id="problem">
+  <div class="container">
+    <div class="pain-grid">
+      <div class="reveal">
+        <div class="section-eyebrow">PROBLEM</div>
+        <h2 class="section-title">작가들의<br/><em>매일 밤 불안</em>.</h2>
+        <p class="section-lead">
+          올린 그림이 어디로 흘러갔는지 추적할 방법이 없습니다.<br/>
+          크롤링당했는지, AI 학습에 쓰였는지, 도용됐는지 — 알 수 있는 사람은 없습니다.<br/>
+          신고하려 해도 캡처하고 정리하는 데만 몇 시간이 걸립니다.
+        </p>
+        <div class="stat-bigs">
+          <div class="stat-big">
+            <div class="stat-big-num"><em>73%</em></div>
+            <div class="stat-big-desc">한국 일러스트레이터가 "내 그림이 AI 학습에 쓰였을 것"이라고 응답*</div>
+          </div>
+          <div class="stat-big">
+            <div class="stat-big-num"><em>3.4시간</em></div>
+            <div class="stat-big-desc">한 건의 도용 신고에 작가가 평균적으로 쓰는 시간 (캡처·정리·작성)</div>
+          </div>
+          <div class="stat-big">
+            <div class="stat-big-num"><em>6%</em></div>
+            <div class="stat-big-desc">실제로 끝까지 대응하는 비율. 나머지는 포기합니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quote-stack reveal">
+        <div class="quote-card">
+          <div class="quote-text">
+            제 그림이 핀터레스트에서 13만 번 저장된 걸 우연히 봤어요. 누가 한 건지, 어디로 또 퍼졌는지 알 길이 없어요.
+          </div>
+          <div class="quote-author">— K작가 · 게임 원화</div>
+        </div>
+        <div class="quote-card">
+          <div class="quote-text">
+            'AI로 만들었다'며 제 그림을 올린 계정에 신고하려는데, 어떻게 시작해야 할지조차 모르겠어요.
+          </div>
+          <div class="quote-author">— J작가 · 일러스트</div>
+        </div>
+        <div class="quote-card">
+          <div class="quote-text">
+            추적하고 캡처하고 신고하는 데 하루가 다 갑니다. 그림 그릴 시간이 없어요.
+          </div>
+          <div class="quote-author">— S작가 · 웹툰</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ Solution ════════ -->
+<section class="solution" id="solution">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">SOLUTION · 감시견</div>
+      <div class="solution-mark">W</div>
+      <h2 class="section-title">
+        분석 도구가 아닙니다.<br/>
+        <em>감시견</em>입니다.
+      </h2>
+      <p class="solution-lead">
+        Watchdog은 위험도 점수를 매기는 진단 앱이 아닙니다.<br/>
+        작가 대신 <strong>추적하고, 증거를 정리하고, 대응까지 지원</strong>하는<br/>
+        창작자 전용 AI 감시견입니다.
+      </p>
+    </div>
+
+    <div class="three-pillars">
+      <div class="pillar reveal">
+        <span class="pillar-num">01</span>
+        <h3 class="pillar-title">추적 (Track)</h3>
+        <p class="pillar-desc">
+          작품을 등록하면 12개 플랫폼에서 24시간 유사 이미지를 추적합니다.
+        </p>
+        <ul class="pillar-list">
+          <li>Pinterest, X, Instagram, ArtStation 등</li>
+          <li>검색엔진 이미지 인덱스 감시</li>
+          <li>커뮤니티 / 집계 사이트 노출</li>
+          <li>AI 학습 데이터셋 유입 경로 추적</li>
+        </ul>
+      </div>
+      <div class="pillar reveal">
+        <span class="pillar-num">02</span>
+        <h3 class="pillar-title">증거 (Evidence)</h3>
+        <p class="pillar-desc">
+          발견된 모든 케이스를 작가 대신 자동으로 보관·정리합니다.
+        </p>
+        <ul class="pillar-list">
+          <li>URL · 캡처 · 메타데이터 자동 보관</li>
+          <li>발견 일시 · 유사도 · 게시자 정리</li>
+          <li>법적 효력 있는 증거 패키지화</li>
+          <li>위험도와 대응 우선순위 자동 부여</li>
+        </ul>
+      </div>
+      <div class="pillar reveal">
+        <span class="pillar-num">03</span>
+        <h3 class="pillar-title">대응 (Act)</h3>
+        <p class="pillar-desc">
+          작가가 다음에 무엇을 해야 하는지까지 알려주는 액션 센터.
+        </p>
+        <ul class="pillar-list">
+          <li>플랫폼별 삭제 요청 문구 자동 생성</li>
+          <li>신고 문구 · 내용증명 초안 지원</li>
+          <li>변호사 / 협회 제출용 자료 정리</li>
+          <li>증거 패키지 ZIP 다운로드</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ How It Works ════════ -->
+<section class="how">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">HOW IT WORKS</div>
+      <h2 class="section-title">등록부터 대응까지<br/><em>4단계</em>.</h2>
+      <p class="section-lead">작가가 해야 할 일은 첫 단계뿐입니다. 나머지는 Watchdog이 처리합니다.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">STEP 01</div>
+        <div class="step-icon">↑</div>
+        <h3 class="step-title">작품 등록</h3>
+        <p class="step-desc">보호하고 싶은 그림을 업로드하거나, 발견한 의심 URL을 붙여넣으세요.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">STEP 02</div>
+        <div class="step-icon">⊙</div>
+        <h3 class="step-title">자동 추적</h3>
+        <p class="step-desc">12개 플랫폼에서 24시간 유사 이미지를 탐지합니다. 픽셀 워터마킹도 함께 적용됩니다.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">STEP 03</div>
+        <div class="step-icon">▣</div>
+        <h3 class="step-title">증거 보관</h3>
+        <p class="step-desc">발견 즉시 URL · 캡처 · 메타데이터를 보관하고, 위험도와 대응 우선순위를 부여합니다.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">STEP 04</div>
+        <div class="step-icon">✓</div>
+        <h3 class="step-title">대응 지원</h3>
+        <p class="step-desc">삭제 요청 · 신고 문구 · 전문가 자료까지 — 다음에 뭘 해야 하는지 모두 알려드립니다.</p>
+        <div class="step-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ Live Demo ════════ -->
+<section class="demo-section" id="demo">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">LIVE OPS · 작전 상황판</div>
+      <h2 class="section-title">실제 화면<br/>한번 보세요.</h2>
+      <p class="section-lead">Watchdog의 핵심은 "작전 상황판" — 어떤 케이스가 어디에 있고, 무엇을 해야 하는지 한눈에 보입니다.</p>
+    </div>
+
+    <div class="demo-frame reveal">
+      <div class="demo-window-head">
+        <div class="demo-dots">
+          <div class="demo-dot"></div><div class="demo-dot"></div><div class="demo-dot"></div>
+        </div>
+        <div class="demo-window-url">artilana.art/watchdog/ <span>case/WD-2026-0512</span></div>
+        <div class="demo-window-status">LIVE TRACKING</div>
+      </div>
+
+      <div class="ops">
+        <!-- Side -->
+        <aside class="ops-side">
+          <div class="ops-side-head">▸ 추적 케이스 (8건)</div>
+          <div class="ops-case active">
+            <div class="ops-case-id">WD-2026-0512</div>
+            <div class="ops-case-title">셀레나 v3 — final</div>
+            <div class="ops-case-meta">
+              <span>Pinterest</span><span>2시간 전</span>
+              <span class="ops-tag CRITICAL">대응권장</span>
+            </div>
+          </div>
+          <div class="ops-case">
+            <div class="ops-case-id">WD-2026-0511</div>
+            <div class="ops-case-title">겨울 정원 (Winter Garden)</div>
+            <div class="ops-case-meta">
+              <span>X</span><span>6시간 전</span>
+              <span class="ops-tag CRITICAL">대응권장</span>
+            </div>
+          </div>
+          <div class="ops-case">
+            <div class="ops-case-id">WD-2026-0510</div>
+            <div class="ops-case-title">아르데코 카드 #07</div>
+            <div class="ops-case-meta">
+              <span>ArtStation</span><span>어제</span>
+              <span class="ops-tag FOUND">발견됨</span>
+            </div>
+          </div>
+          <div class="ops-case">
+            <div class="ops-case-id">WD-2026-0509</div>
+            <div class="ops-case-title">미드나잇 라이더</div>
+            <div class="ops-case-meta">
+              <span>Instagram</span><span>2일 전</span>
+              <span class="ops-tag FOUND">발견됨</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="ops-main">
+          <div class="ops-main-head">
+            <div>
+              <div class="ops-breadcrumb">WD-2026-0512 · PINTEREST</div>
+              <div class="ops-main-title">셀레나 v3 — final</div>
+              <div style="font-size:12px; color: var(--text-2);">@aesthetic_dump_kr 보드 · 유사도 94% · AI 데이터셋 의심</div>
+            </div>
+            <div class="ops-priority">우선순위 높음</div>
+          </div>
+
+          <div class="ops-compare">
+            <div class="ops-compare-card">
+              <div class="ops-compare-head"><span>ORIGINAL</span><span>YOUR WORK</span></div>
+              <div class="ops-compare-img">
+                <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#3a4a6e"/><stop offset="100%" stop-color="#7a5c8e"/>
+                  </linearGradient></defs>
+                  <rect width="400" height="300" fill="url(#g1)"/>
+                  <ellipse cx="200" cy="120" rx="35" ry="42" fill="#4e3a2a" opacity="0.7"/>
+                  <path d="M 165 160 Q 200 145 235 160 L 250 280 L 150 280 Z" fill="#4e3a2a" opacity="0.65"/>
+                  <path d="M 165 90 Q 200 60 235 90 Q 240 120 230 130 L 170 130 Q 160 120 165 90 Z" fill="#c9a84c" opacity="0.5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="ops-compare-card">
+              <div class="ops-compare-head"><span>FOUND</span><span class="sim">SIM 94%</span></div>
+              <div class="ops-compare-img">
+                <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="400" height="300" fill="#1a1a22"/>
+                  <rect width="400" height="32" fill="#252531"/>
+                  <circle cx="16" cy="16" r="5" fill="#E60023"/>
+                  <text x="32" y="20" font-family="monospace" font-size="10" fill="#888">pinterest.com/pin/884...</text>
+                  <g transform="translate(50,55) scale(0.75)">
+                    <rect width="400" height="300" fill="#3a4a6e" opacity="0.9"/>
+                    <ellipse cx="200" cy="120" rx="35" ry="42" fill="#4e3a2a" opacity="0.7"/>
+                    <path d="M 165 160 Q 200 145 235 160 L 250 280 L 150 280 Z" fill="#4e3a2a" opacity="0.65"/>
+                    <path d="M 165 90 Q 200 60 235 90 Q 240 120 230 130 L 170 130 Q 160 120 165 90 Z" fill="#c9a84c" opacity="0.5"/>
+                  </g>
+                  <rect x="55" y="260" width="200" height="20" fill="rgba(0,0,0,0.7)"/>
+                  <text x="62" y="274" font-family="monospace" font-size="10" fill="#888">@aesthetic_dump_kr · 출처 없음</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="ops-info">
+            <div class="ops-info-cell">
+              <div class="ops-info-label">발견 일시</div>
+              <div class="ops-info-value">05.13 22:14</div>
+            </div>
+            <div class="ops-info-cell">
+              <div class="ops-info-label">게시자</div>
+              <div class="ops-info-value">@aesthetic_dump_kr</div>
+            </div>
+            <div class="ops-info-cell">
+              <div class="ops-info-label">노출 보드</div>
+              <div class="ops-info-value">팔로워 24.3K</div>
+            </div>
+          </div>
+
+          <div class="ops-actions">
+            <button class="ops-act-btn primary" onclick="toast('실제 앱에서 삭제 요청서가 자동 생성됩니다.')">✉ 삭제 요청서 작성</button>
+            <button class="ops-act-btn" onclick="toast('신고 문구가 클립보드에 복사됩니다.')">⚑ 신고 문구</button>
+            <button class="ops-act-btn" onclick="toast('증거 패키지(ZIP)가 다운로드됩니다.')">⤓ 증거 패키지</button>
+            <button class="ops-act-btn" onclick="toast('변호사·협회 제출용 자료가 생성됩니다.')">§ 전문가 상담</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ Trust / Why Us ════════ -->
+<section class="trust">
+  <div class="container">
+    <div class="reveal" style="margin-bottom: 60px;">
+      <div class="section-eyebrow">WHY WATCHDOG</div>
+      <h2 class="section-title">왜<br/><em>지금</em>입니까.</h2>
+    </div>
+
+    <div class="trust-grid">
+      <div class="reveal">
+        <div class="trust-item">
+          <div class="trust-item-num">01 / 시기</div>
+          <h3 class="trust-item-title">AI 학습 데이터의 황금기, 작가는 무방비.</h3>
+          <p class="trust-item-desc">
+            LoRA · SDXL · 미드저니까지 — 학습 데이터가 부족할수록 한국 작가의 화풍이 표적입니다.
+            지금 추적 시스템을 갖추는 작가만이 자기 그림을 지킬 수 있습니다.
+          </p>
+        </div>
+        <div class="trust-item">
+          <div class="trust-item-num">02 / 차별점</div>
+          <h3 class="trust-item-title">진단이 아니라 행동까지 가는 도구.</h3>
+          <p class="trust-item-desc">
+            점수만 보여주고 끝나는 도구는 작가에게 도움이 안 됩니다.
+            Watchdog은 "다음에 무엇을 해야 하는가"까지 자동화하는 유일한 한국형 솔루션입니다.
+          </p>
+        </div>
+        <div class="trust-item">
+          <div class="trust-item-num">03 / 신뢰</div>
+          <h3 class="trust-item-title">작가가 만든 작가를 위한 도구.</h3>
+          <p class="trust-item-desc">
+            게임 원화·일러스트 14년 경력의 창작자가 직접 기획했습니다.
+            현장에서 일어나는 일을 알기 때문에, 현장에서 쓸 수 있는 도구가 됩니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="vs-table">
+          <div class="vs-row head">
+            <div class="vs-cell label">기능</div>
+            <div class="vs-cell">기존 방법</div>
+            <div class="vs-cell ours">Watchdog</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell label">반응 시점</div>
+            <div class="vs-cell bad">피해 후 대응</div>
+            <div class="vs-cell good">실시간 추적</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell label">증거 정리</div>
+            <div class="vs-cell bad">작가가 직접</div>
+            <div class="vs-cell good">자동 보관</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell label">삭제 요청서</div>
+            <div class="vs-cell bad">처음부터 작성</div>
+            <div class="vs-cell good">자동 생성</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell label">플랫폼 커버</div>
+            <div class="vs-cell bad">수동 확인</div>
+            <div class="vs-cell good">12+ 자동 감시</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell label">법적 자료</div>
+            <div class="vs-cell bad">변호사 의뢰</div>
+            <div class="vs-cell good">자동 정리</div>
+          </div>
+          <div class="vs-row">
+            <div class="vs-cell label">작가 부담</div>
+            <div class="vs-cell bad">3.4시간/건</div>
+            <div class="vs-cell good">5분 이내</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ Pricing ════════ -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">PRICING</div>
+      <h2 class="section-title">먼저, 무료로<br/><em>지켜 보세요</em>.</h2>
+      <p class="section-lead">Free 플랜으로 시작해서, 작품 수가 늘어나면 업그레이드하세요.</p>
+    </div>
+
+    <div class="tiers">
+      <div class="tier reveal">
+        <div class="tier-name">Free</div>
+        <div class="tier-target">호기심·체험 단계</div>
+        <div class="tier-price">₩0<small>/월</small></div>
+        <ul class="tier-features">
+          <li>작품 3개 추적</li>
+          <li>주요 플랫폼 4개 감시</li>
+          <li>월 5건 발견 알림</li>
+          <li>기본 워터마킹</li>
+          <li>증거 요약본</li>
+        </ul>
+        <button class="tier-cta">무료로 시작 →</button>
+      </div>
+
+      <div class="tier featured reveal">
+        <div class="tier-name">Basic</div>
+        <div class="tier-target">활동 중인 작가</div>
+        <div class="tier-price">₩9,900<small>/월</small></div>
+        <ul class="tier-features">
+          <li>작품 30개 추적</li>
+          <li>전체 12개 플랫폼 감시</li>
+          <li>발견 즉시 푸시 알림</li>
+          <li>삭제 요청서 자동 생성</li>
+          <li>증거 패키지 ZIP</li>
+          <li>플랫폼 신고 문구</li>
+        </ul>
+        <button class="tier-cta">Basic 시작 →</button>
+      </div>
+
+      <div class="tier reveal">
+        <div class="tier-name">Pro</div>
+        <div class="tier-target">프로페셔널·스튜디오</div>
+        <div class="tier-price">₩29,900<small>/월</small></div>
+        <ul class="tier-features">
+          <li>작품 무제한 추적</li>
+          <li>법적 자료 자동 정리</li>
+          <li>전문가 매칭 (변호사·협회)</li>
+          <li>API 연동 (스튜디오용)</li>
+          <li>우선 응답 지원</li>
+          <li>월간 보고서</li>
+        </ul>
+        <button class="tier-cta">Pro 시작 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ Final CTA ════════ -->
+<section class="final-cta" id="signup">
+  <div class="container">
+    <h2 class="final-cta-title reveal">
+      더는 혼자<br/>
+      <em>지키지 마세요.</em>
+    </h2>
+    <p class="final-cta-sub reveal">
+      베타 신청자에게는 정식 출시 후 3개월 Basic 무료 이용권을 드립니다.<br/>
+      한국 작가 100명 한정 — 지금 신청하세요.
+    </p>
+    <div class="final-cta-form reveal">
+      <input type="email" placeholder="이메일 주소" id="emailInput" />
+      <button class="btn-primary" onclick="submitEmail()">베타 신청하기 →</button>
+    </div>
+    <div class="final-cta-meta reveal">
+      ◉ NO SPAM · 출시 알림과 베타 권한 안내만 발송됩니다
+    </div>
+  </div>
+</section>
+
+<!-- ════════ Footer ════════ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand-block">
+      <div class="footer-brand-name">artilana · 감시견</div>
+      <div class="footer-tag">
+        창작자의 작품 노출을 추적하고, 증거를 정리하고, 대응을 지원하는 AI 감시견.<br/>
+        한국 작가에 의한, 한국 작가를 위한 도구.
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>제품</h4>
+      <a href="#problem">문제 정의</a>
+      <a href="#solution">솔루션</a>
+      <a href="#demo">라이브 데모</a>
+      <a href="#pricing">요금제</a>
+    </div>
+    <div class="footer-col">
+      <h4>회사</h4>
+      <a href="#">팀</a>
+      <a href="#">블로그</a>
+      <a href="#">파트너십</a>
+      <a href="#">투자 문의</a>
+    </div>
+    <div class="footer-col">
+      <h4>지원</h4>
+      <a href="#">FAQ</a>
+      <a href="#">이용약관</a>
+      <a href="#">개인정보처리방침</a>
+      <a href="#">문의하기</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 ARTILANA. All rights reserved.</div>
+    <div>artilana.art · 서울특별시 서초구</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Nav scroll
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 30) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+});
+
+// Reveal animation
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Ops case switching
+document.querySelectorAll('.ops-case').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.ops-case').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+  });
+});
+
+// Toast
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Email submit
+function submitEmail() {
+  const v = document.getElementById('emailInput').value.trim();
+  if (!v || !v.includes('@')) {
+    toast('올바른 이메일 주소를 입력하세요.');
+    return;
+  }
+  document.getElementById('emailInput').value = '';
+  toast('✓ 베타 신청이 완료되었습니다. 출시 시 알려드리겠습니다.');
+}
+
+// Smooth scroll for nav links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id === '#') return;
+    const el = document.querySelector(id);
+    if (el) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
