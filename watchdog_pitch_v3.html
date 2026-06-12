@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ARTILANA Watchdog · 감시견 — 창작자의 작품을 지키는 AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;500;600;700&family=Pretendard:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Serif+KR:wght@200;300;400;500;600;700&family=Pretendard:wght@300;400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0A0A0F;
+    --bg: #0A0A0A;
     --bg-2: #11111A;
     --bg-3: #16161F;
     --panel: #1A1A24;
@@ -19,7 +19,7 @@
     --muted: #7A7A86;
     --dim: #4A4A56;
 
-    --gold: #C9A84C;
+    --gold: #C9AC56;
     --gold-bright: #E5C166;
     --gold-dim: #8A7330;
 
@@ -30,7 +30,8 @@
 
     --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     --serif: 'Noto Serif KR', Georgia, serif;
-    --mono: 'JetBrains Mono', monospace;
+    --display: 'Cormorant Garamond', serif;
+    --mono: 'Share Tech Mono', monospace;
   }
   *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
   html { scroll-behavior: smooth; }
@@ -101,7 +102,7 @@
   .hero::before {
     content:''; position:absolute; inset:0; z-index:0;
     background:
-      radial-gradient(900px 700px at 15% 15%, rgba(201,168,76,0.10), transparent 50%),
+      radial-gradient(900px 700px at 15% 15%, rgba(201,172,86,0.10), transparent 50%),
       radial-gradient(700px 500px at 85% 80%, rgba(230,76,76,0.07), transparent 50%);
   }
   .hero::after {
@@ -117,7 +118,7 @@
   .hero-eyebrow {
     display:inline-block; margin-bottom: 24px;
     padding: 6px 16px; border: 1px solid var(--gold-dim);
-    background: rgba(201,168,76,0.06);
+    background: rgba(201,172,86,0.06);
     font-size: 11px; letter-spacing: 0.25em; color: var(--gold);
     border-radius: 50px;
     animation: fadeUp 1s ease-out;
@@ -169,7 +170,7 @@
     transition: all .2s; text-decoration: none;
     border-radius: 3px;
   }
-  .btn-primary:hover { background: var(--gold-bright); border-color: var(--gold-bright); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(201,168,76,0.25); }
+  .btn-primary:hover { background: var(--gold-bright); border-color: var(--gold-bright); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(201,172,86,0.25); }
   .btn-secondary {
     padding: 16px 28px; background: transparent; color: var(--text);
     border: 1px solid var(--line-2); font-size: 14px; font-weight: 500;
@@ -314,7 +315,7 @@
     color: var(--bg); font-weight: 500;
     margin-bottom: 32px;
     position: relative;
-    box-shadow: 0 20px 60px rgba(201,168,76,0.25);
+    box-shadow: 0 20px 60px rgba(201,172,86,0.25);
   }
   .solution-mark::after {
     content:''; position:absolute; bottom: -4px; right: -4px;
@@ -382,7 +383,7 @@
   }
   .step-icon {
     width: 44px; height: 44px;
-    border: 1px solid var(--gold-dim); background: rgba(201,168,76,0.06);
+    border: 1px solid var(--gold-dim); background: rgba(201,172,86,0.06);
     border-radius: 50%;
     display:flex; align-items:center; justify-content:center;
     color: var(--gold); font-family: var(--serif); font-style: italic; font-size: 22px;
@@ -602,7 +603,7 @@
   .tier:hover { transform: translateY(-4px); border-color: var(--gold-dim); }
   .tier.featured {
     border-color: var(--gold);
-    background: linear-gradient(180deg, rgba(201,168,76,0.08), var(--panel) 30%);
+    background: linear-gradient(180deg, rgba(201,172,86,0.08), var(--panel) 30%);
   }
   .tier.featured::before {
     content: '추천'; position:absolute; top: -1px; right: 24px;
@@ -643,7 +644,7 @@
     text-align: center;
     padding: 140px 40px;
     background:
-      radial-gradient(800px 600px at center, rgba(201,168,76,0.08), transparent 60%),
+      radial-gradient(800px 600px at center, rgba(201,172,86,0.08), transparent 60%),
       var(--bg);
   }
   .final-cta-title {
