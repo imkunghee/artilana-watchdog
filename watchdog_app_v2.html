@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ARTILANA Watchdog · 감시견</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600&family=Pretendard:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Serif+KR:wght@200;300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0B0B10;
+    --bg: #0A0A0A;
     --bg-2: #111118;
     --bg-3: #15151E;
     --panel: #181822;
@@ -15,14 +15,14 @@
     --line: #2A2A36;
     --line-2: #353544;
 
-    --text: #E8E6DE;
+    --text: #E8E4DA;
     --text-2: #B8B6AE;
     --muted: #70707C;
     --dim: #4A4A56;
 
-    --gold: #C9A84C;
+    --gold: #B8924A;
     --gold-dim: #8A7330;
-    --gold-soft: rgba(201,168,76,0.08);
+    --gold-soft: rgba(184,146,74,0.08);
 
     --critical: #E64C4C;
     --critical-soft: rgba(230,76,76,0.10);
@@ -33,9 +33,10 @@
     --ok: #5BC07A;
     --ok-soft: rgba(91,192,122,0.10);
 
-    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    --sans: 'Noto Serif KR', Georgia, serif;
     --serif: 'Noto Serif KR', Georgia, serif;
-    --mono: 'JetBrains Mono', monospace;
+    --display: 'Cormorant Garamond', serif;
+    --mono: 'Share Tech Mono', monospace;
   }
   *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
   html { font-size: 14px; }
@@ -51,7 +52,7 @@
   body::before {
     content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
     background:
-      radial-gradient(900px 600px at 8% 0%, rgba(201,168,76,0.05), transparent 50%),
+      radial-gradient(900px 600px at 8% 0%, rgba(184,146,74,0.05), transparent 50%),
       radial-gradient(700px 500px at 95% 100%, rgba(230,76,76,0.03), transparent 50%);
   }
 
@@ -438,7 +439,7 @@
     border: none; cursor: pointer;
     display:flex; align-items:center; justify-content:center;
     font-family: var(--serif); font-style: italic; font-size: 28px;
-    box-shadow: 0 8px 24px rgba(201,168,76,0.25);
+    box-shadow: 0 8px 24px rgba(184,146,74,0.25);
     transition: transform .2s;
   }
   .new-trace-fab:hover { transform: scale(1.08); }
@@ -939,7 +940,7 @@ function renderCaseList() {
     return;
   }
   const html = list.map(c => `
-    <div class="case-item ${c.unread ? 'unread' : ''} ${currentCase && currentCase.id === c.id ? 'selected' : ''}"
+    <div class="case-item ${c.unread ? 'unread' : ''} ${currentCase & currentCase.id === c.id ? 'selected' : ''}"
          onclick="selectCase('${c.id}')">
       <div class="case-head">
         <div class="case-id">${c.id}</div>
@@ -1080,7 +1081,7 @@ function enableActions() {
   ['actTakedown','actReport','actEvidence','actLawyer','actArchive'].forEach(id => {
     $(id).classList.remove('disabled');
   });
-  if (currentCase && currentCase.status === 'ARCHIVED') {
+  if (currentCase & currentCase.status === 'ARCHIVED') {
     $('actArchive').classList.add('disabled');
   }
 }

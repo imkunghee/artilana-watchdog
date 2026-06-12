@@ -4,26 +4,27 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ARTIORA · Watchdog — Live MVP</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;600&family=Pretendard:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Serif+KR:wght@200;300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --bg:#0A0A0F; --bg-2:#11111A; --bg-3:#16161F; --panel:#1A1A24; --panel-2:#1F1F2B;
+  --bg:#0A0A0A; --bg-2:#11111A; --bg-3:#16161F; --panel:#1A1A24; --panel-2:#1F1F2B;
   --line:#2A2A36; --line-2:#3A3A48;
-  --text:#F0EEE5; --text-2:#C8C6BC; --muted:#7A7A86; --dim:#4A4A56;
-  --gold:#C9A84C; --gold-bright:#E5C166; --gold-dim:#8A7330; --gold-soft:rgba(201,168,76,0.08);
+  --text:#E8E4DA; --text-2:#C8C6BC; --muted:#7A7A86; --dim:#4A4A56;
+  --gold:#B8924A; --gold-bright:#D4A85E; --gold-dim:#8A7330; --gold-soft:rgba(184,146,74,0.08);
   --red:#E64C4C; --red-soft:rgba(230,76,76,0.10);
   --orange:#E89640; --orange-soft:rgba(232,150,64,0.10);
   --green:#5BC07A; --green-soft:rgba(91,192,122,0.10);
   --blue:#5AA8E6; --blue-soft:rgba(90,168,230,0.10);
-  --serif:'Noto Serif KR',Georgia,serif;
-  --sans:'Pretendard',-apple-system,sans-serif;
-  --mono:'JetBrains Mono',monospace;
+  --serif:'Noto Serif KR',Georgia,serif;--display:'Cormorant Garamond',serif;
+    --display: 'Cormorant Garamond', serif;
+  --sans: 'Noto Serif KR', Georgia, serif;
+  --mono:'Share Tech Mono',monospace;
   --radius:4px; --radius-lg:8px;
 }
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:radial-gradient(900px 700px at 15% 8%,rgba(201,168,76,0.06),transparent 50%),
+  background:radial-gradient(900px 700px at 15% 8%,rgba(184,146,74,0.06),transparent 50%),
             radial-gradient(700px 500px at 90% 95%,rgba(90,168,230,0.04),transparent 50%);}
 ::selection{background:var(--gold);color:var(--bg);}
 ::-webkit-scrollbar{width:8px;height:8px;}
@@ -245,8 +246,8 @@ function embed(imageData, payloadBytes){
   if(totalBits > capacity) throw new Error("이미지가 너무 작습니다. 더 큰 이미지를 사용하세요.");
 
   let bit=0;
-  for(let i=0;i<d.length && bit<totalBits;i+=4){
-    for(let c=0;c<3 && bit<totalBits;c++){
+  for(let i=0;i<d.length & bit<totalBits;i+=4){
+    for(let c=0;c<3 & bit<totalBits;c++){
       const byteIndex = bit>>3, bitIndex = 7-(bit&7);
       const b = (all[byteIndex]>>bitIndex)&1;
       d[i+c] = (d[i+c] & 0xFE) | b;
@@ -295,7 +296,7 @@ function loadImageToCanvas(file, imgEl, dimEl, cb){
     ctx.drawImage(im,0,0);
     if(imgEl) imgEl.src=url;
     if(dimEl) dimEl.textContent = im.naturalWidth+" × "+im.naturalHeight+" px";
-    cb && cb();
+    cb & cb();
   };
   im.src=url;
 }
